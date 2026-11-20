@@ -1,6 +1,6 @@
 ---
 name: todos
-description: Use when the user asks to add, track, review or tick off a to-do, or asks what is due; and when something of the kind that goes on a calendar or planner comes up (a deadline, an application, a trip, an appointment, a dated commitment to someone), to offer adding it. The user's to-dos live in Workflowy, which they often call "wf" ("add that to wf", "what's in wf?").
+description: Use when the user asks to add, track, review or tick off a to-do, or asks what is due, or asks what is in another part of their Workflowy outline; and when something of the kind that goes on a calendar or planner comes up (a deadline, an application, a trip, an appointment, a dated commitment to someone), to offer adding it. The user's to-dos live in Workflowy, which they often call "wf" ("add that to wf", "what's in wf?").
 ---
 
 # To-dos in Workflowy
@@ -38,7 +38,7 @@ Older items have one tag, the date at the end of the text and no note. Leave the
 
 Use the first that is available.
 
-1. **The Workflowy Tasks connector**: tools named `list_todos`, `add_todo`, `update_todo` and `complete_todo` (in Claude Code the names carry a prefix, such as `mcp__claude_ai_Workflowy_Tasks__add_todo`). It works from every Claude surface and only ever touches `Tasks`. `add_todo` takes `text`, `tags` (a list), `act_by` (`YYYY-MM-DD`) and `source`, puts the date first and writes the note with the time added. `list_todos` returns `todos`, each with its id, text, tags, date, time added and completed state, leaving completed items out unless asked, and `tags_in_use`, every tag in `Tasks` with how many items carry it; it takes a `tag` to list one kind of task. `update_todo` with `tags` replaces all of an item's tags, so pass the full set; with `act_by: null` it removes a date.
+1. **The Workflowy Tasks connector**: tools named `list_todos`, `add_todo`, `update_todo`, `complete_todo` and `read_outline` (in Claude Code the names carry a prefix, such as `mcp__claude_ai_Workflowy_Tasks__add_todo`). It works from every Claude surface and can change only `Tasks`; `read_outline` reads the rest of the outline (see "Reading the rest of the outline"). `add_todo` takes `text`, `tags` (a list), `act_by` (`YYYY-MM-DD`) and `source`, puts the date first and writes the note with the time added. `list_todos` returns `todos`, each with its id, text, tags, date, time added and completed state, leaving completed items out unless asked, and `tags_in_use`, every tag in `Tasks` with how many items carry it; it takes a `tag` to list one kind of task. `update_todo` with `tags` replaces all of an item's tags, so pass the full set; with `act_by: null` it removes a date.
 2. **The desktop `workflowy` tools** (`tree_seek`, `tree_patch`; only on a Mac with the Workflowy desktop app open):
    - Find `Tasks`: `tree_seek` from `"root"`, `direction: "downward-deep"`, `max_match_edge_distance_from_start: 1`, `limit: 5`, `truncate_text_at: 50`, filter `text_matches_any: [{pattern: "^Tasks$"}]`.
    - Read it: `tree_seek` from the `Tasks` id, `max_match_edge_distance_from_start: 1`, `limit: 200`, `truncate_text_at: 300`. The output does not mark completed items, so run the same request again with filter `{completed_after: 0}`; the items it returns are the completed ones.
@@ -50,6 +50,10 @@ Use the first that is available.
 ## What a session may change
 
 Inside `Tasks`: add, edit and complete to-dos. Everything else in the outline, including other to-do lists and any move, merge or deletion, is a plan the user approves first. When a to-do is done, complete it; never delete. When a deadline moves, change the text and choose a new day to act.
+
+## Reading the rest of the outline
+
+When the user asks what is in some other part of Workflowy ("what's in my #projects bullet?", "find my notes on X in wf"), use `read_outline`. It is read-only. With no `id` it lists the top level of the outline (over a thousand bullets, so it comes in pages of up to 300: use `limit` and `offset`). With an `id` it returns that bullet, its note and its children down to `depth` levels (1 to 6), using the short ids that `list_todos` and earlier `read_outline` results give. Bullet names are mostly tags, so read down from the top level by tag rather than searching: Workflowy has no search, and the connector has none. Items at the deepest level shown may have children it does not show, and one call stops expanding when it has used its Workflowy calls (it says so); read those by id. Some parts of the outline are private (the journal) and never appear, so don't tell the user a bullet doesn't exist just because it isn't there; say you couldn't find it. Reading never needs the user's approval. Changing anything outside `Tasks` still does, and the connector can't do it, so offer the text to paste or use the desktop tools.
 
 ## Reviewing what is due
 
