@@ -1,7 +1,7 @@
 {
   "name": "todos",
-  "version": "0.9.0",
-  "description": "Keeps the user's to-dos in one Workflowy node, through a remote connector that works from every Claude surface: sessions add, review and complete to-dos when the user asks.",
+  "version": "0.10.0",
+  "description": "Keeps the user's to-dos and research ideas in Workflowy, through a remote connector that works from every Claude surface: sessions add, review and complete to-dos and file research ideas when the user asks.",
   "author": { "name": "Will Mayner" },
   "license": "MIT"
 }

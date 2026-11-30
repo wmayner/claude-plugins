@@ -23,7 +23,7 @@
     {
       "name": "todos",
       "source": "./plugins/todos",
-      "description": "Keeps the user's to-dos in one Workflowy node: sessions add, review and complete them when the user asks."
+      "description": "Keeps the user's to-dos and research ideas in Workflowy: sessions add, review and complete to-dos and file research ideas when the user asks."
     },
     {
       "name": "prepare-compact",
